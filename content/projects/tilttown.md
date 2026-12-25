@@ -1,7 +1,6 @@
 ---
 title: "Tilt Town"
 url: https://hackdonalds.github.io/tilttown/
-year: 2026
-order: 3
+date: 2026-11-09
 ---
 A city builder

@@ -1,8 +1,7 @@
 ---
 title: "Bunker"
 url: https://kucukkanat.github.io/bunker/
-year: 2026
-order: 19
+date: 2026-11-05
 hidden: true
 ---
 Your own private app cloud

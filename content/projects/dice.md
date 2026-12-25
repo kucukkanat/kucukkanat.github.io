@@ -1,8 +1,7 @@
 ---
 title: "Dice Roller"
 url: https://github.com/kucukkanat/dice-roller-godot
-year: 2026
-order: 16
+date: 2026-01-04
 hidden: true
 ---
 RPG dice in Godot

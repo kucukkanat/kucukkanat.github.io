@@ -1,8 +1,7 @@
 ---
 title: "Hearthside"
 url: https://hackdonalds.github.io/familyrpg/
-year: 2026
-order: 13
+date: 2026-11-10
 hidden: true
 ---
 The family Christmas RPG

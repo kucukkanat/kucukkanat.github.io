@@ -34,7 +34,14 @@ const year = (d: Doc, key: string): number => {
   const value = d.fm[key];
   return typeof value === 'number' && value > 1900 && value < 2200 ? value : fail(d.file, `"${key}" must be a year`);
 };
-const order = (d: Doc): number => (typeof d.fm.order === 'number' ? d.fm.order : 999);
+
+/** `date` is a day or just a year. It is optional: an undated item sorts last and only appears under All. */
+const isoDate = (d: Doc): string => {
+  if (d.fm.date === undefined) return '';
+  const value = d.fm.date instanceof Date ? d.fm.date.toISOString().slice(0, 10) : String(d.fm.date);
+  return /^\d{4}(-\d{2}-\d{2})?$/.test(value) ? value : fail(d.file, '"date" must be YYYY-MM-DD or just YYYY');
+};
+const newestFirst = (a: Doc, b: Doc) => isoDate(b).localeCompare(isoDate(a)) || a.id.localeCompare(b.id);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const inline = (s: string) => marked.parseInline(s, { async: false }) as string;
@@ -91,9 +98,8 @@ const job = (d: Doc): Row & { from: number } => {
   return { name: esc(str(d, 'title')), what: `${inline(d.body)}, ${period}`, from, to };
 };
 const inYear = (d: Doc) => {
-  if (d.fm.year === undefined) return {};
-  const y = year(d, 'year');
-  return { from: y, to: y };
+  const y = Number(isoDate(d).slice(0, 4));
+  return y ? { from: y, to: y } : {};
 };
 
 // The wheel's years and marks are drawn by src/filter.js.
@@ -124,14 +130,9 @@ const [work, projects, writing] = await Promise.all([folder('work'), folder('pro
 const paths = ['/'];
 
 // A writing file with a `url` links out; one without is an article hosted here.
-// `date` may be a year alone, and is optional: an undated article shows no date, sorts last and only appears under All.
-const isoDate = (d: Doc) => {
-  if (d.fm.date === undefined) return '';
-  const value = d.fm.date instanceof Date ? d.fm.date.toISOString().slice(0, 10) : String(d.fm.date ?? '');
-  return /^\d{4}(-\d{2}-\d{2})?$/.test(value) ? value : fail(d.file, '"date" must be YYYY-MM-DD or just YYYY');
-};
-const articles = writing.filter((d) => !d.fm.url).sort((a, b) => isoDate(b).localeCompare(isoDate(a)));
-const external = writing.filter((d) => d.fm.url).sort((a, b) => order(a) - order(b));
+writing.sort(newestFirst);
+projects.sort(newestFirst);
+const articles = writing.filter((d) => !d.fm.url);
 
 for (const d of articles) {
   if (!/^[a-z0-9-]+$/.test(d.id)) fail(d.file, 'the file name becomes the address: use a-z, 0-9 and dashes');
@@ -151,15 +152,10 @@ ${marked.parse(d.body, { async: false })}</main>`,
 
 const link = (d: Doc, href: string) => `<a href="${esc(href)}">${esc(str(d, 'title'))}</a>`;
 const jobs = work.map(job).sort((a, b) => (b.to ?? 9999) - (a.to ?? 9999) || b.from - a.from);
-const made: Row[] = [...projects].sort((a, b) => order(a) - order(b))
-  .map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }));
-const wrote: Row[] = [
-  ...articles.map((d) => {
-    const y = Number(isoDate(d).slice(0, 4));
-    return { name: link(d, `/writing/${d.id}/`), what: inline(str(d, 'summary')), ...(y ? { from: y, to: y } : {}) };
-  }),
-  ...external.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) })),
-];
+const made: Row[] = projects.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }));
+const wrote: Row[] = writing.map((d) => d.fm.url
+  ? { name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }
+  : { name: link(d, `/writing/${d.id}/`), what: inline(str(d, 'summary')), ...inYear(d) });
 const first = Math.min(new Date().getFullYear(), ...[...jobs, ...made, ...wrote].flatMap((x) => x.from ?? []));
 const links = Object.entries((home.fm.links ?? {}) as Record<string, string>)
   .map(([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`).join('\n');
@@ -202,4 +198,4 @@ await Bun.write(join(dist, 'sitemap.xml'),
 await Bun.write(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await Bun.write(join(dist, 'CNAME'), 'kucukkanat.com\n');
 
-console.log(`dist/: ${work.length} jobs, ${projects.length} projects, ${external.length} links, ${articles.length} articles`);
+console.log(`dist/: ${work.length} jobs, ${projects.length} projects, ${writing.length} writings (${articles.length} hosted here)`);
