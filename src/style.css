@@ -32,10 +32,21 @@ header p{text-wrap:balance;margin:24px 0 0;max-width:34em;font-size:clamp(20px,2
 
 /* Filter: a type row and a year wheel seen edge-on */
 .filter{position:sticky;top:0;z-index:2;background:var(--bg)}
-.kinds{display:flex;align-items:center;justify-content:center}
-.kinds button,#reset button{border:0;background:none;color:inherit;font:inherit;font-weight:500;text-underline-offset:6px;cursor:pointer}
+.kinds,.search{position:relative;display:flex;align-items:center;justify-content:center;max-width:600px;height:48px;margin:0 auto}
+.kinds button,#reset button,#close{border:0;background:none;color:inherit;font:inherit;font-weight:500;text-underline-offset:6px;cursor:pointer}
 .kinds button{height:48px;padding:0 16px}
-.kinds.picked button{color:var(--dim)}
+.kinds #find{position:absolute;right:12px;width:44px;padding:11px}
+#find svg{display:block}
+.search{padding:0 24px;gap:16px}
+.search input{flex:1;min-width:0;height:44px;padding:0;border:0;border-radius:0;outline:0;background:none;color:inherit;font:inherit;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--dim);opacity:1}
+.search input::-webkit-search-cancel-button{display:none}
+.search:focus-within{box-shadow:inset 0 -3px var(--focus)}
+#close{height:44px;padding:0}
+.hit{display:block;color:var(--dim)}
+.hit mark{background:none;color:var(--ink);font-weight:500}
+@media(max-width:350px){.kinds button{padding:0 9px}.kinds #find{right:2px}}
+.kinds.picked [data-pick]{color:var(--dim)}
 .kinds button[aria-pressed=true]{color:inherit;text-decoration:underline 3px var(--focus)}
 .band{background:var(--band);color:#fff}
 .wheel{position:relative;max-width:600px;height:64px;margin:0 auto;overflow:hidden}

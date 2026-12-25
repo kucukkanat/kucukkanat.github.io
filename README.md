@@ -23,6 +23,7 @@ Everything you read on the site is in `content/`. You can edit it on github.com,
 - `hidden: true` keeps a file out of the site. Some projects are parked this way.
 - `date` is a day (`2026-12-25`) or just a year (`2026`). It sets the order and the stop on the year wheel. Leave it out and the item goes last and only shows under All.
 - Everything is listed newest first; jobs go by when they ended.
+- Search covers titles, descriptions and the full text of hosted articles. The build makes its index.
 - Put images in `public/` and link them as `/name.jpg`.
 - A missing field fails the build and names the file, so the live site stays as it was.
 

@@ -10,6 +10,7 @@
   const REACH = 1.45 / STEP;
   const RIDGES = 5;
   let pos = 0, index = 0, kind = null, frame = 0, drag = null;
+  let words = [], bodies = {}, loading = null;
 
   const wrap = (n) => ((n % COUNT) + COUNT) % COUNT;
   const yearAt = (i) => (i === 0 ? null : NOW + 1 - i);
@@ -39,24 +40,49 @@
     });
   };
 
+  // Search ignores case and accents, one character for one, so positions in the folded text match the original.
+  const fold = (text) => Array.from(text, (c) => (c === 'ı' ? 'i' : c.normalize('NFD')[0].toLowerCase())[0]).join('');
+  const rows = [...lists.querySelectorAll('li')].map((item) => ({ item, what: item.lastElementChild, text: fold(item.textContent) }));
+
+  /** Shows where an article mentions the words, when its title and description don't. */
+  const excerpt = (row) => {
+    row.item.querySelector('.hit')?.remove();
+    const body = bodies[row.item.dataset.id];
+    const word = words.find((w) => !row.text.includes(w));
+    if (!body || !word) return;
+    const at = body.folded.indexOf(word);
+    const start = at < 40 ? 0 : body.chars.indexOf(' ', at - 40) + 1;
+    const from = Math.min(start, at), to = at + word.length;
+    const hit = document.createElement('span'), mark = document.createElement('mark');
+    hit.className = 'hit';
+    mark.textContent = body.chars.slice(at, to).join('');
+    hit.append(`${from ? '…' : ''}${body.chars.slice(from, at).join('')}`, mark, `${body.chars.slice(to, to + 50).join('').replace(/\s\S*$/, '')}…`);
+    row.what.append(hit);
+  };
+  const matches = (row) => {
+    const body = bodies[row.item.dataset.id]?.folded ?? '';
+    return words.every((w) => row.text.includes(w) || body.includes(w));
+  };
+
   const apply = (changed) => {
     const year = yearAt(index);
     let total = 0;
     for (const section of lists.querySelectorAll('section')) {
       let shown = 0;
-      for (const item of section.querySelectorAll('li')) {
-        const { from, to } = item.dataset;
+      for (const row of rows.filter((r) => section.contains(r.item))) {
+        const { item } = row, { from, to } = item.dataset;
         const fits = year === null || (from !== undefined && year >= Number(from) && year <= Number(to ?? Infinity));
-        item.hidden = !fits;
-        if (fits) shown++;
+        const found = fits && matches(row);
+        item.hidden = !found;
+        if (found) { shown++; excerpt(row); }
       }
       section.hidden = shown === 0 || (kind !== null && section.dataset.kind !== kind);
       if (!section.hidden) total += shown;
     }
     const nothing = { Work: 'No jobs in', Write: 'No writing from', Build: 'Nothing built in' }[kind] ?? 'Nothing from';
     el('empty').hidden = total > 0;
-    el('empty').textContent = `${nothing} ${year}.`;
-    el('reset').hidden = year === null && kind === null;
+    el('empty').textContent = words.length ? `Nothing found for “${el('q').value.trim()}”${year === null ? '' : ` in ${year}`}.` : `${nothing} ${year}.`;
+    el('reset').hidden = year === null && kind === null && words.length === 0;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.pick === kind));
     buttons[0].parentElement.classList.toggle('picked', kind !== null);
     input.value = index;
@@ -131,8 +157,32 @@
     kind = kind === button.dataset.pick ? null : button.dataset.pick;
     apply(true);
   });
+  const search = el('search'), query = el('q'), types = buttons[0].parentElement;
+  const load = () => loading ??= fetch('/search.json').then((r) => r.json()).then((found) => {
+    for (const [id, text] of Object.entries(found)) bodies[id] = { chars: Array.from(text), folded: fold(text) };
+    if (words.length) apply(true);
+  }).catch(() => { loading = null; });
+  const clearSearch = () => { query.value = ''; words = []; search.hidden = true; types.hidden = false; };
+  const openSearch = () => {
+    // Search looks through everything; the wheel can narrow it down afterwards.
+    search.hidden = false; types.hidden = true;
+    query.focus({ preventScroll: true });
+    load();
+    kind = null;
+    if (index === 0) apply(false); else spinTo(nearest(0));
+  };
+  const closeSearch = () => { clearSearch(); apply(true); el('find').focus({ preventScroll: true }); };
+  el('find').addEventListener('click', openSearch);
+  el('close').addEventListener('click', closeSearch);
+  search.addEventListener('submit', (e) => { e.preventDefault(); query.blur(); });
+  query.addEventListener('input', () => { words = fold(query.value).split(/\s+/).filter(Boolean); apply(true); });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !search.hidden) closeSearch();
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); openSearch(); }
+  });
   el('reset').addEventListener('click', (e) => {
     if (e.target.tagName !== 'BUTTON') return;
+    clearSearch();
     kind = null;
     if (index === 0) apply(true); else { spinTo(nearest(0)); }
     buttons[0].focus({ preventScroll: true });

@@ -78,11 +78,11 @@ ${themeScript}</script>
 `;
 
 type Kind = 'Work' | 'Write' | 'Build';
-interface Row { name: string; what: string; from?: number; to?: number }
+interface Row { name: string; what: string; from?: number; to?: number; id?: string }
 
 /** The filter reads data-from and data-to. No data-to means "still going"; neither means "only under All". */
-const row = ({ name, what, from, to }: Row) =>
-  `<li${from === undefined ? '' : ` data-from="${from}"`}${to === undefined ? '' : ` data-to="${to}"`}><span>${name}</span><span>${what}</span></li>`;
+const row = ({ name, what, from, to, id }: Row) =>
+  `<li${from === undefined ? '' : ` data-from="${from}"`}${to === undefined ? '' : ` data-to="${to}"`}${id ? ` data-id="${id}"` : ''}><span>${name}</span><span>${what}</span></li>`;
 const list = (kind: Kind, title: string, rows: Row[]) => rows.length === 0 ? '' : `<section class="cols" data-kind="${kind}">
 <h2>${title}</h2>
 <ul>
@@ -106,7 +106,12 @@ const inYear = (d: Doc) => {
 const filter = (first: number) => `<div class="filter" id="filter" data-first="${first}">
 <div class="kinds" role="group" aria-label="Filter by type">
 ${(['Work', 'Write', 'Build'] satisfies Kind[]).map((k) => `<button type="button" data-pick="${k}" aria-pressed="false">${k}</button>`).join('<span aria-hidden="true">•</span>')}
+<button type="button" id="find" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM15.7 15.7 21 21" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 </div>
+<form class="search" id="search" role="search" hidden>
+<input type="search" id="q" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+<button type="button" id="close">Close</button>
+</form>
 <div class="band"><div class="wheel">
 <input type="range" id="year" min="0" value="0" step="1" autocomplete="off" aria-label="Filter by year">
 <div class="drum" id="drum" aria-hidden="true"></div>
@@ -155,8 +160,14 @@ const jobs = work.map(job).sort((a, b) => (b.to ?? 9999) - (a.to ?? 9999) || b.f
 const made: Row[] = projects.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }));
 const wrote: Row[] = writing.map((d) => d.fm.url
   ? { name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }
-  : { name: link(d, `/writing/${d.id}/`), what: inline(str(d, 'summary')), ...inYear(d) });
+  : { name: link(d, `/writing/${d.id}/`), what: inline(str(d, 'summary')), ...inYear(d), id: d.id });
 const first = Math.min(new Date().getFullYear(), ...[...jobs, ...made, ...wrote].flatMap((x) => x.from ?? []));
+// Article text for the search, fetched when a visitor opens it.
+const plain = (md: string) => (marked.parse(md, { async: false }) as string)
+  .replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+  .replace(/\s+/g, ' ').trim();
+await Bun.write(join(dist, 'search.json'), JSON.stringify(Object.fromEntries(articles.map((d) => [d.id, plain(d.body)]))));
+
 const links = Object.entries((home.fm.links ?? {}) as Record<string, string>)
   .map(([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`).join('\n');
 
