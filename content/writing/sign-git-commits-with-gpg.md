@@ -2,6 +2,9 @@
 title: How to set up GPG for Git
 date: 2019-04-10
 summary: Sign your commits and get the Verified badge
+description: "Sign Git commits with GPG step by step: generate a key, tell Git and GitLab about it, and fix “gpg failed to sign the data”."
+related: [base64-from-the-command-line, node-modules-in-the-browser]
+updated: 2026-12-25
 ---
 Signing your commits lets others verify who wrote them. This is how it works.
 

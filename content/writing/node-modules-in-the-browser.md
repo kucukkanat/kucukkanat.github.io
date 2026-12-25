@@ -2,6 +2,9 @@
 title: "JavaScript bundler mysteries: can we do that in the browser?"
 date: 2019-04-11
 summary: Why does a Node core module work in a web page?
+description: "Why Node.js core modules like crypto work in the browser: how Browserify, Parcel and webpack swap in polyfills when they bundle."
+related: [base64-from-the-command-line, sign-git-commits-with-gpg]
+updated: 2026-12-25
 ---
 **Update:** webpack 5 removed the automatic Node.js polyfills. [Read more here](https://blog.logrocket.com/new-features-in-webpack-5-2559755adf5e/).
 

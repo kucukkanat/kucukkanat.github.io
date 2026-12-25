@@ -101,7 +101,7 @@
       const changed = wrap(target) !== index;
       pos = index = wrap(target);
       draw();
-      if (changed) apply(true);
+      if (changed) { apply(true); track('filter_year', { filter: String(yearAt(index) ?? 'All') }); }
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return land();
     const tick = (now) => {
@@ -155,6 +155,7 @@
   input.addEventListener('input', () => spinTo(nearest(Number(input.value))));
   for (const button of buttons) button.addEventListener('click', () => {
     kind = kind === button.dataset.pick ? null : button.dataset.pick;
+    track('filter_type', { filter: kind ?? 'All' });
     apply(true);
   });
   const search = el('search'), query = el('q'), types = buttons[0].parentElement;
@@ -175,7 +176,14 @@
   el('find').addEventListener('click', openSearch);
   el('close').addEventListener('click', closeSearch);
   search.addEventListener('submit', (e) => { e.preventDefault(); query.blur(); });
-  query.addEventListener('input', () => { words = fold(query.value).split(/\s+/).filter(Boolean); apply(true); });
+  let typing = 0;
+  query.addEventListener('input', () => {
+    words = fold(query.value).split(/\s+/).filter(Boolean);
+    apply(true);
+    clearTimeout(typing);
+    // Count a search once the visitor stops typing.
+    if (words.length) typing = setTimeout(() => track('search', { search_term: query.value.trim(), results: rows.filter((r) => !r.item.hidden).length }), 1200);
+  });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !search.hidden) closeSearch();
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); openSearch(); }

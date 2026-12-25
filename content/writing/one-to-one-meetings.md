@@ -2,6 +2,9 @@
 title: A note about 1-1 meetings
 date: 2024-06-11
 summary: When they help, and when the whole team should be in the room
+description: "When 1-1 meetings between a manager and an engineer work, when they waste time, and what to share with the whole team instead."
+related: [asynchronous-communication, how-to-work-with-me]
+updated: 2026-12-25
 ---
 In a bit over two years as an engineering manager, I have found 1-1 meetings difficult to manage *at scale*.
 

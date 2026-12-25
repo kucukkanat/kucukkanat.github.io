@@ -2,6 +2,9 @@
 title: Base64 from the command line, and beyond
 date: 2023-04-13
 summary: Encode and decode files and strings in a shell, JavaScript and Python
+description: "Encode and decode Base64 files and strings in the macOS and Linux terminal, JavaScript, Node.js, Bun, Deno and Python."
+related: [node-modules-in-the-browser, sign-git-commits-with-gpg]
+updated: 2026-12-25
 ---
 Base64 turns binary data into plain ASCII text. This is particularly useful for sending data over media that are designed to deal with text. Here is how to encode and decode files and strings on different platforms.
 

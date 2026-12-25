@@ -2,6 +2,9 @@
 title: How I set up my Raspberry Pi
 date: 2019-03-02
 summary: What to buy, what to expect and the first boot
+description: "How to set up a Raspberry Pi 3 from scratch: what to buy, how to flash Raspbian to an SD card with Etcher, and the first boot."
+related: [sign-git-commits-with-gpg, base64-from-the-command-line]
+updated: 2026-12-25
 ---
 For a while I wanted a Raspberry Pi, and I finally got one, with a [PiTFT](https://learn.adafruit.com/adafruit-pitft-28-inch-resistive-touchscreen-display-raspberry-pi/resistive-touchscreen-manual-install-calibrate) and a [Waveshare e-Paper](https://www.waveshare.com/wiki/2.7inch_e-Paper_HAT) screen.
 

@@ -17,6 +17,7 @@ Everything you read on the site is in `content/`. You can edit it on github.com,
 | `home.md` | Name, intro, profile links, footer | `name`, `description`, `links`, `footer` | The intro |
 | `work/*.md` | A row in “Where I worked” | `title`, `from`, `to` (leave out if current) | Your role |
 | `projects/*.md` | A row in “Things I made” | `title`, `url`, `date` | One-line description |
+| `privacy.md` | The privacy page | `title`, `description` | The text |
 | `writing/*.md` with a `url` | A link in “Things I wrote” | `title`, `url`, `date` | One-line description |
 | `writing/*.md` without a `url` | An article at `/writing/<file name>/` | `title`, `summary`, `date`, optional `lang` | The article |
 
@@ -24,6 +25,8 @@ Everything you read on the site is in `content/`. You can edit it on github.com,
 - `date` is a day (`2026-12-25`) or just a year (`2026`). It sets the order and the stop on the year wheel. Leave it out and the item goes last and only shows under All.
 - Everything is listed newest first; jobs go by when they ended.
 - Search covers titles, descriptions and the full text of hosted articles. The build makes its index.
+- `description` is what search engines show for an article; without it they get `summary`. `related` lists the file names under “Read next”.
+- After a real change to an article, set `updated` to that day. It goes in the sitemap and triggers a ping to Bing.
 - Put images in `public/` and link them as `/name.jpg`.
 - A missing field fails the build and names the file, so the live site stays as it was.
 

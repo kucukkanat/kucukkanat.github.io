@@ -2,8 +2,10 @@
 import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { marked } from 'marked';
+import { card } from './card';
 
 const SITE = 'https://kucukkanat.com';
+const GA = 'G-ZY8VE18KE5';
 const root = join(import.meta.dir, '..');
 const dist = join(root, 'dist');
 
@@ -44,14 +46,16 @@ const isoDate = (d: Doc): string => {
 const newestFirst = (a: Doc, b: Doc) => isoDate(b).localeCompare(isoDate(a)) || a.id.localeCompare(b.id);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ld = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 const inline = (s: string) => marked.parseInline(s, { async: false }) as string;
 
 // ---------- page shell ----------
 const css = await Bun.file(join(root, 'src/style.css')).text();
 const themeScript = await Bun.file(join(root, 'src/theme.js')).text();
+const analytics = (await Bun.file(join(root, 'src/analytics.js')).text()).replace('GA_ID', GA);
 const filterScript = await Bun.file(join(root, 'src/filter.js')).text();
 
-const page = (o: { title: string; description: string; path: string; lang?: string; body: string }) => `<!doctype html>
+const page = (o: { title: string; description: string; path: string; image?: string; type?: string; lang?: string; data?: unknown; body: string }) => `<!doctype html>
 <html lang="${o.lang ?? 'en'}">
 <head>
 <meta charset="utf-8">
@@ -61,16 +65,26 @@ const page = (o: { title: string; description: string; path: string; lang?: stri
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.description)}">
 <meta property="og:url" content="${SITE}${o.path}">
+<meta property="og:type" content="${o.type ?? 'website'}">
+<meta property="og:site_name" content="${esc(name)}">
+<meta property="og:image" content="${SITE}${o.image ?? '/og/home.png'}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="${esc(name)}" href="/feed.xml">
 <link rel="canonical" href="${SITE}${o.path}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-${css}</style>
+${css}</style>${o.data ? `\n${ld(o.data)}` : ''}
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <div class="wrap theme"><button id="theme" type="button" hidden></button></div>
 ${o.body}
+<div class="ask" id="ask" role="region" aria-label="Analytics" hidden><p>May I count your visit with Google Analytics? It sets cookies. <a href="/privacy/">Details</a></p><div><button type="button" data-answer="yes">Yes</button><button type="button" data-answer="no">No</button></div></div>
+<script>
+${analytics}</script>
 <script>
 ${themeScript}</script>
 </body>
@@ -132,30 +146,81 @@ for (const subset of ['latin', 'latin-ext'])
 const home = await read('home.md');
 const name = str(home, 'name');
 const [work, projects, writing] = await Promise.all([folder('work'), folder('projects'), folder('writing')]);
-const paths = ['/'];
+const paths: { path: string; updated?: string }[] = [];
 
 // A writing file with a `url` links out; one without is an article hosted here.
 writing.sort(newestFirst);
 projects.sort(newestFirst);
 const articles = writing.filter((d) => !d.fm.url);
 
+const link = (d: Doc, href: string) => `<a href="${esc(href)}">${esc(str(d, 'title'))}</a>`;
+const person = {
+  '@type': 'Person', '@id': `${SITE}/#me`, name, url: `${SITE}/`, alternateName: home.fm.also,
+  jobTitle: home.fm.job, worksFor: { '@type': 'Organization', name: home.fm.employer },
+  sameAs: Object.values((home.fm.links ?? {}) as Record<string, string>),
+};
+const day = (value: string, lang = 'en') => value.length === 4 ? value
+  : value && new Date(value).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeZone: 'UTC' });
+const updated = (d: Doc) => d.fm.updated instanceof Date ? d.fm.updated.toISOString().slice(0, 10) : d.fm.updated ? String(d.fm.updated) : undefined;
+const address = (d: Doc) => d.fm.url ? str(d, 'url') : `/writing/${d.id}/`;
+const about = (d: Doc) => d.fm.url ? d.body : str(d, 'summary');
+mkdirSync(join(dist, 'og'), { recursive: true });
+await Bun.write(join(dist, 'og/home.png'), await card(name, home.body, ''));
+
+/** The articles named in `related`, or the two newest others. */
+const relatedTo = (d: Doc): Doc[] => Array.isArray(d.fm.related)
+  ? d.fm.related.map((id) => writing.find((w) => w.id === id) ?? fail(d.file, `"related" names "${id}", which is not in writing/`))
+  : writing.filter((w) => w !== d).slice(0, 2);
+
 for (const d of articles) {
   if (!/^[a-z0-9-]+$/.test(d.id)) fail(d.file, 'the file name becomes the address: use a-z, 0-9 and dashes');
-  const path = `/writing/${d.id}/`;
+  const path = `/writing/${d.id}/`, title = str(d, 'title'), date = isoDate(d);
   const lang = typeof d.fm.lang === 'string' ? d.fm.lang : 'en';
-  const date = isoDate(d).length === 4 ? isoDate(d) : isoDate(d) && new Date(isoDate(d)).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeZone: 'UTC' });
+  const description = typeof d.fm.description === 'string' ? d.fm.description : str(d, 'summary');
+  const image = `/og/${d.id}.png`;
+  await Bun.write(join(dist, image), await card(title, name, date.slice(0, 4)));
   await Bun.write(join(dist, path, 'index.html'), page({
-    title: `${str(d, 'title')} – ${name}`, description: str(d, 'summary'), path, lang,
-    body: `<main class="wrap article">
+    title: `${title} – ${name}`, description, path, lang, image, type: 'article',
+    data: {
+      '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description, inLanguage: lang,
+      url: `${SITE}${path}`, mainEntityOfPage: `${SITE}${path}`, image: `${SITE}${image}`,
+      ...(date ? { datePublished: date } : {}), author: person,
+    },
+    body: `<main class="wrap article" data-article="${d.id}">
 <p><a href="/">${esc(name)}</a></p>
-<h1>${esc(str(d, 'title'))}</h1>
-${date ? `<p><time datetime="${isoDate(d)}">${date}</time></p>` : ''}
-${marked.parse(d.body, { async: false })}</main>`,
+<article>
+<h1>${esc(title)}</h1>
+<p>By <a href="/" rel="author">${esc(name)}</a>${date ? `, <time datetime="${date}">${day(date, lang)}</time>` : ''}</p>
+${marked.parse(d.body, { async: false })}</article>
+<nav class="more" aria-label="More writing">
+<h2>Read next</h2>
+<ul>
+${relatedTo(d).map((w) => `<li>${link(w, address(w))}</li>`).join('\n')}
+<li><a href="/writing/">Everything I wrote</a></li>
+</ul>
+</nav>
+</main>`,
   }));
-  paths.push(path);
+  paths.push({ path, updated: updated(d) });
 }
 
-const link = (d: Doc, href: string) => `<a href="${esc(href)}">${esc(str(d, 'title'))}</a>`;
+const simple = async (path: string, title: string, description: string, body: string, lastmod?: string) => {
+  await Bun.write(join(dist, path, 'index.html'), page({
+    title: `${title} – ${name}`, description, path,
+    body: `<main class="wrap article"><p><a href="/">${esc(name)}</a></p>\n<h1>${title}</h1>\n${body}</main>`,
+  }));
+  paths.push({ path, updated: lastmod });
+};
+const newest = articles.map((d) => updated(d) ?? '').sort().at(-1) || undefined;
+await simple('/writing/', 'Things I wrote', `Articles and notes by ${name} on engineering management, communication, AI in software teams and the command line.`,
+  `<ul class="index">
+${writing.map((d) => `<li>${link(d, address(d))}<span>${inline(about(d))}${isoDate(d) && !about(d).includes(isoDate(d).slice(0, 4)) ? ` (${isoDate(d).slice(0, 4)})` : ''}</span></li>`).join('\n')}
+</ul>
+<p><a href="/feed.xml">RSS feed</a></p>`, newest);
+const privacy = await read('privacy.md');
+await simple('/privacy/', str(privacy, 'title'), str(privacy, 'description'),
+  `${marked.parse(privacy.body, { async: false })}<p><button type="button" id="ask-again">Change my choice</button></p>`);
+
 const jobs = work.map(job).sort((a, b) => (b.to ?? 9999) - (a.to ?? 9999) || b.from - a.from);
 const made: Row[] = projects.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }));
 const wrote: Row[] = writing.map((d) => d.fm.url
@@ -172,7 +237,11 @@ const links = Object.entries((home.fm.links ?? {}) as Record<string, string>)
   .map(([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`).join('\n');
 
 await Bun.write(join(dist, 'index.html'), page({
-  title: name, description: str(home, 'description'), path: '/',
+  title: typeof home.fm.title === 'string' ? home.fm.title : name, description: str(home, 'description'), path: '/',
+  data: { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name, alternateName: 'kucukkanat', publisher: { '@id': `${SITE}/#me` } },
+    { '@type': 'ProfilePage', url: `${SITE}/`, mainEntity: person },
+  ] },
   body: `<header class="wrap">
 <h1>${esc(name)}</h1>
 ${marked.parse(home.body, { async: false })}</header>
@@ -180,7 +249,7 @@ ${filter(first)}
 <main class="wrap" id="lists">
 ${list('Work', 'Where I worked', jobs)}
 ${list('Build', 'Things I made', made)}
-${list('Write', 'Things I wrote', wrote)}
+${list('Write', '<a href="/writing/">Things I wrote</a>', wrote)}
 <p id="empty" hidden></p>
 <div id="reset" hidden><button type="button">Show everything</button></div>
 <p id="status" role="status" class="sr-only"></p>
@@ -192,6 +261,7 @@ ${list('Write', 'Things I wrote', wrote)}
 ${links}
 </nav>
 ${home.fm.footer ? `<p>${inline(String(home.fm.footer))}</p>` : ''}
+<p><a href="/feed.xml">RSS</a> <a href="/privacy/">Privacy</a></p>
 </div>
 </footer>
 <script>
@@ -204,8 +274,19 @@ await Bun.write(join(dist, '404.html'), page({
 }));
 await Bun.write(join(dist, 'plain/index.html'),
   `<!doctype html><meta charset="utf-8"><title>${esc(name)}</title><link rel="canonical" href="${SITE}/"><meta http-equiv="refresh" content="0;url=/"><a href="/">${esc(name)}</a>\n`);
+paths.unshift({ path: '/', updated: newest });
 await Bun.write(join(dist, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('')}</urlset>\n`);
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) =>
+    `<url><loc>${SITE}${p.path}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+await Bun.write(join(dist, 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>${esc(name)}</title><link>${SITE}/writing/</link><description>${esc(str(home, 'description'))}</description><language>en</language>
+<atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
+${articles.map((d) => `<item><title>${esc(str(d, 'title'))}</title><link>${SITE}/writing/${d.id}/</link><guid>${SITE}/writing/${d.id}/</guid>${
+  isoDate(d).length === 10 ? `<pubDate>${new Date(isoDate(d)).toUTCString()}</pubDate>` : ''}<description>${
+  esc((marked.parse(d.body, { async: false }) as string).replace(/(href|src)="\//g, `$1="${SITE}/`))}</description></item>`).join('\n')}
+</channel></rss>
+`);
 await Bun.write(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await Bun.write(join(dist, 'CNAME'), 'kucukkanat.com\n');
 

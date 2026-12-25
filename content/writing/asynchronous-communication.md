@@ -2,6 +2,9 @@
 title: Asynchronous communication
 date: 2019
 summary: Fewer meetings, and an organization that remembers
+description: "How asynchronous, written communication cuts meetings and interruptions, builds organizational memory and lowers the bus factor."
+related: [one-to-one-meetings, how-to-work-with-me]
+updated: 2026-12-25
 ---
 Asynchronous communication is not an excuse to avoid meetings. It is a way to reduce meetings and interruptions, make decisions more democratic and form an organizational memory.
 

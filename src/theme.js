@@ -15,6 +15,7 @@
     if (follows) delete root.dataset.theme; else root.dataset.theme = next;
     try { if (follows) localStorage.removeItem('theme'); else localStorage.setItem('theme', next); } catch {}
     label();
+    track('theme', { theme: next });
   });
   device.addEventListener('change', label);
   label();

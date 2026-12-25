@@ -30,3 +30,12 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Tell Bing and other IndexNow search engines about pages updated today. The key is public by design.
+      - name: Ping search engines
+        continue-on-error: true
+        run: |
+          key=35b75adce1a55e2b832ca9fe001ab981
+          urls=$(curl -sf https://kucukkanat.com/sitemap.xml | grep "<lastmod>$(date -u +%F)" | sed 's/.*<loc>\(.*\)<\/loc>.*/\1/' | jq -R . | jq -s .)
+          [ "$urls" = "[]" ] && exit 0
+          jq -n --arg key "$key" --argjson urls "$urls" '{host:"kucukkanat.com",key:$key,keyLocation:"https://kucukkanat.com/\($key).txt",urlList:$urls}' \
+            | curl -s -w 'IndexNow: %{http_code}\n' -H 'content-type: application/json' -d @- https://api.indexnow.org/indexnow
