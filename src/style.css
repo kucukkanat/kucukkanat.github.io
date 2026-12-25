@@ -26,9 +26,12 @@ ul{list-style:none;margin:0;padding:0}
 .theme button{position:absolute;top:12px;right:12px;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px/1 Barlow,"DIN Alternate",Arial,sans-serif;cursor:pointer}
 @media(hover:hover){.theme button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}}
 
-header{padding-block:clamp(56px,9vw,112px) clamp(20px,4vw,48px)}
-h1{margin:0;font-size:clamp(40px,7vw,80px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
-header p{text-wrap:balance;margin:24px 0 0;max-width:34em;font-size:clamp(20px,2.2vw,25px);line-height:1.4}
+header{padding-block:24px 12px}
+header.cols{gap:8px 32px;padding-right:80px}
+h1{flex:1 1 200px;margin:0;font-size:32px;line-height:1.1;letter-spacing:-.015em}
+header.cols>div{flex-basis:360px}
+.when{white-space:nowrap}
+header p{margin:0;max-width:30em;padding-top:3px;font-size:21px;line-height:1.4;text-wrap:balance}
 
 /* Filter: a type row and a year wheel seen edge-on */
 .filter{position:sticky;top:0;z-index:2;background:var(--bg)}
@@ -70,7 +73,7 @@ header p{text-wrap:balance;margin:24px 0 0;max-width:34em;font-size:clamp(20px,2
 .cols li>:last-child{flex:2 1 260px}
 .cols li>:first-child a{display:inline-block;padding:8px 0;margin:-8px 0}
 
-main{padding-top:48px;display:flex;flex-direction:column;gap:56px}
+main{padding-top:32px;display:flex;flex-direction:column;gap:56px}
 #empty{margin:0}
 #reset button{min-height:44px;padding:0;text-decoration:underline 1px}
 footer{padding-block:72px 64px}

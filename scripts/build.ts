@@ -109,7 +109,7 @@ const job = (d: Doc): Row & { from: number } => {
   const to = d.fm.to === undefined ? undefined : year(d, 'to');
   if (to !== undefined && to < from) fail(d.file, '"to" is before "from"');
   const period = to === undefined ? `since ${from}` : to === from ? `${from}` : `${from}–${to}`;
-  return { name: esc(str(d, 'title')), what: `${inline(d.body)}, ${period}`, from, to };
+  return { name: esc(str(d, 'title')), what: `${inline(d.body)}, <span class="when">${period}</span>`, from, to };
 };
 const inYear = (d: Doc) => {
   const y = Number(isoDate(d).slice(0, 4));
@@ -242,9 +242,10 @@ await Bun.write(join(dist, 'index.html'), page({
     { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name, alternateName: 'kucukkanat', publisher: { '@id': `${SITE}/#me` } },
     { '@type': 'ProfilePage', url: `${SITE}/`, mainEntity: person },
   ] },
-  body: `<header class="wrap">
+  body: `<header class="wrap cols">
 <h1>${esc(name)}</h1>
-${marked.parse(home.body, { async: false })}</header>
+<div>${marked.parse(home.body, { async: false })}</div>
+</header>
 ${filter(first)}
 <main class="wrap" id="lists">
 ${list('Work', 'Where I worked', jobs)}
