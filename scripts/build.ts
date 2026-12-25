@@ -6,7 +6,6 @@ import { marked } from 'marked';
 const SITE = 'https://kucukkanat.com';
 const root = join(import.meta.dir, '..');
 const dist = join(root, 'dist');
-const NOW = new Date().getFullYear();
 
 // ---------- content ----------
 type Fields = Record<string, unknown>;
@@ -43,7 +42,7 @@ const inline = (s: string) => marked.parseInline(s, { async: false }) as string;
 // ---------- page shell ----------
 const css = await Bun.file(join(root, 'src/style.css')).text();
 const themeScript = await Bun.file(join(root, 'src/theme.js')).text();
-const ruleScript = await Bun.file(join(root, 'src/rule.js')).text();
+const filterScript = await Bun.file(join(root, 'src/filter.js')).text();
 
 const page = (o: { title: string; description: string; path: string; lang?: string; body: string }) => `<!doctype html>
 <html lang="${o.lang ?? 'en'}">
@@ -71,68 +70,43 @@ ${themeScript}</script>
 </html>
 `;
 
-const row = (name: string, what: string) => `<li><span>${name}</span><span>${what}</span></li>`;
-const list = (title: string, rows: string[]) => rows.length === 0 ? '' : `<section class="cols">
+type Kind = 'Work' | 'Write' | 'Build';
+interface Row { name: string; what: string; from?: number; to?: number }
+
+/** The filter reads data-from and data-to. No data-to means "still going"; neither means "only under All". */
+const row = ({ name, what, from, to }: Row) =>
+  `<li${from === undefined ? '' : ` data-from="${from}"`}${to === undefined ? '' : ` data-to="${to}"`}><span>${name}</span><span>${what}</span></li>`;
+const list = (kind: Kind, title: string, rows: Row[]) => rows.length === 0 ? '' : `<section class="cols" data-kind="${kind}">
 <h2>${title}</h2>
 <ul>
-${rows.join('\n')}
+${rows.map(row).join('\n')}
 </ul>
 </section>`;
 
-// ---------- slide rule ----------
-interface Job { org: string; role: string; from: number; to: number; lane: number }
+const job = (d: Doc): Row & { from: number } => {
+  const from = year(d, 'from');
+  const to = d.fm.to === undefined ? undefined : year(d, 'to');
+  if (to !== undefined && to < from) fail(d.file, '"to" is before "from"');
+  const period = to === undefined ? `since ${from}` : to === from ? `${from}` : `${from}–${to}`;
+  return { name: esc(str(d, 'title')), what: `${inline(d.body)}, ${period}`, from, to };
+};
+const inYear = (d: Doc) => {
+  if (d.fm.year === undefined) return {};
+  const y = year(d, 'year');
+  return { from: y, to: y };
+};
 
-/** Puts overlapping jobs on separate lanes, so a new file never needs a position. */
-function assignLanes(jobs: Omit<Job, 'lane'>[]): Job[] {
-  const ends: number[] = [];
-  return [...jobs]
-    .sort((a, b) => a.from - b.from || (b.to - b.from) - (a.to - a.from))
-    .map((job) => {
-      const free = ends.findIndex((end) => end < job.from);
-      const lane = free === -1 ? ends.length : free;
-      ends[lane] = job.to;
-      return { ...job, lane };
-    });
-}
-
-function slideRule(docs: Doc[]): string {
-  const jobs = assignLanes(docs.map((d) => {
-    const from = year(d, 'from');
-    const to = d.fm.to === undefined ? NOW : year(d, 'to');
-    if (to < from) fail(d.file, '"to" is before "from"');
-    return { org: str(d, 'title'), role: d.body, from, to };
-  }));
-  if (jobs.length === 0) return '';
-  const first = Math.min(...jobs.map((j) => j.from));
-  const last = Math.max(NOW, first + 1);
-  const at = (y: number) => `${+(((y - first) / (last - first)) * 100).toFixed(3)}%`;
-  const lanes = Math.max(3, ...jobs.map((j) => j.lane + 1));
-
-  const ticks = Array.from({ length: (last - first) * 4 + 1 }, (_, q) =>
-    `<i class="tick${q % 4 === 0 ? ' year' : q % 2 === 0 ? ' half' : ''}" style="left:${at(first + q / 4)}"></i>`).join('');
-  const labels = Array.from({ length: last - first + 1 }, (_, i) =>
-    `<b style="left:${at(first + i)}">${String(first + i).slice(2)}</b>`).join('');
-  const on = (j: Job) => last >= j.from && last <= j.to;
-  const spans = jobs.map((j) =>
-    `<i class="span${on(j) ? ' on' : ''}" data-from="${j.from}" data-to="${j.to}" style="left:${at(j.from)};width:calc(${at(first + j.to - j.from)} + 6px);top:${76 + j.lane * 20}px"></i>`).join('');
-  const rows = [...jobs].sort((a, b) => b.from - a.from || b.to - a.to).map((j) =>
-    `<li data-from="${j.from}" data-to="${j.to}"${on(j) ? '' : ' hidden'}><span>${esc(j.org)}</span><span>${inline(j.role)}</span></li>`).join('\n');
-
-  return `<section aria-label="Career by year">
-<div class="band"><div class="wrap"><div class="rule" style="height:${88 + lanes * 20}px">
-<input id="year" type="range" min="${first}" max="${last}" step="1" value="${last}" autocomplete="off" aria-label="Year">
-<div class="glass" aria-hidden="true" style="left:100%"></div>
-<div aria-hidden="true">${ticks}${labels}${spans}</div>
-</div></div></div>
-<div class="wrap cols readout">
-<h2 id="shown">${last}</h2>
-<ul id="jobs">
-${rows}
-</ul>
+// The wheel's years and marks are drawn by src/filter.js.
+const filter = (first: number) => `<div class="filter" id="filter" data-first="${first}">
+<div class="kinds" role="group" aria-label="Filter by type">
+${(['Work', 'Write', 'Build'] satisfies Kind[]).map((k) => `<button type="button" data-pick="${k}" aria-pressed="false">${k}</button>`).join('<span aria-hidden="true">•</span>')}
 </div>
-<noscript><style>#jobs li[hidden]{display:flex}#shown{visibility:hidden}</style></noscript>
-</section>`;
-}
+<div class="band"><div class="wheel">
+<input type="range" id="year" min="0" value="0" step="1" autocomplete="off" aria-label="Filter by year">
+<div class="drum" id="drum" aria-hidden="true"></div>
+</div></div>
+</div>
+<noscript><style>.filter{display:none}</style></noscript>`;
 
 // ---------- build ----------
 rmSync(dist, { recursive: true, force: true });
@@ -174,6 +148,17 @@ ${marked.parse(d.body, { async: false })}</main>`,
 }
 
 const link = (d: Doc, href: string) => `<a href="${esc(href)}">${esc(str(d, 'title'))}</a>`;
+const jobs = work.map(job).sort((a, b) => (b.to ?? 9999) - (a.to ?? 9999) || b.from - a.from);
+const made: Row[] = [...projects].sort((a, b) => order(a) - order(b))
+  .map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }));
+const wrote: Row[] = [
+  ...articles.map((d) => {
+    const y = Number(isoDate(d).slice(0, 4));
+    return { name: link(d, `/writing/${d.id}/`), what: inline(str(d, 'summary')), from: y, to: y };
+  }),
+  ...external.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) })),
+];
+const first = Math.min(new Date().getFullYear(), ...[...jobs, ...made, ...wrote].flatMap((x) => x.from ?? []));
 const links = Object.entries((home.fm.links ?? {}) as Record<string, string>)
   .map(([label, href]) => `<a href="${esc(href)}">${esc(label)}</a>`).join('\n');
 
@@ -182,13 +167,14 @@ await Bun.write(join(dist, 'index.html'), page({
   body: `<header class="wrap">
 <h1>${esc(name)}</h1>
 ${marked.parse(home.body, { async: false })}</header>
-${slideRule(work)}
-<main class="wrap">
-${list('Things I made', [...projects].sort((a, b) => order(a) - order(b)).map((d) => row(link(d, str(d, 'url')), inline(d.body))))}
-${list('Things I wrote', [
-    ...articles.map((d) => row(link(d, `/writing/${d.id}/`), inline(str(d, 'summary')))),
-    ...external.map((d) => row(link(d, str(d, 'url')), inline(d.body))),
-  ])}
+${filter(first)}
+<main class="wrap" id="lists">
+${list('Work', 'Where I worked', jobs)}
+${list('Build', 'Things I made', made)}
+${list('Write', 'Things I wrote', wrote)}
+<p id="empty" hidden></p>
+<div id="reset" hidden><button type="button">Show everything</button></div>
+<p id="status" role="status" class="sr-only"></p>
 </main>
 <footer class="wrap cols">
 <h2>Find me</h2>
@@ -200,7 +186,7 @@ ${home.fm.footer ? `<p>${inline(String(home.fm.footer))}</p>` : ''}
 </div>
 </footer>
 <script>
-${ruleScript}</script>`,
+${filterScript}</script>`,
 }));
 
 await Bun.write(join(dist, '404.html'), page({

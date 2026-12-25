@@ -15,12 +15,13 @@ Everything you read on the site is in `content/`. You can edit it on github.com,
 | Path | What it is | Frontmatter | Body |
 |---|---|---|---|
 | `home.md` | Name, intro, profile links, footer | `name`, `description`, `links`, `footer` | The intro |
-| `work/*.md` | A job on the slide rule | `title`, `from`, `to` (leave out if current) | Your role |
-| `projects/*.md` | A row in “Things I made” | `title`, `url`, `order` | One-line description |
-| `writing/*.md` with a `url` | A link in “Things I wrote” | `title`, `url`, `order` | One-line description |
+| `work/*.md` | A row in “Where I worked” | `title`, `from`, `to` (leave out if current) | Your role |
+| `projects/*.md` | A row in “Things I made” | `title`, `url`, `year`, `order` | One-line description |
+| `writing/*.md` with a `url` | A link in “Things I wrote” | `title`, `url`, `year`, `order` | One-line description |
 | `writing/*.md` without a `url` | An article at `/writing/<file name>/` | `title`, `date`, `summary`, optional `lang` | The article |
 
 - `hidden: true` keeps a file out of the site. Some projects are parked this way.
+- The year wheel uses `from`/`to`, `year` or an article’s `date`. Leave `year` out and the item only shows under All.
 - Lower `order` comes first. Articles are listed above links, newest first.
 - Put images in `public/` and link them as `/name.jpg`.
 - A missing field fails the build and names the file, so the live site stays as it was.
