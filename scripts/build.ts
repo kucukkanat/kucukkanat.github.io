@@ -124,9 +124,11 @@ const [work, projects, writing] = await Promise.all([folder('work'), folder('pro
 const paths = ['/'];
 
 // A writing file with a `url` links out; one without is an article hosted here.
+// `date` is optional: an undated article shows no date, sorts last and only appears under All.
 const isoDate = (d: Doc) => {
+  if (d.fm.date === undefined) return '';
   const value = d.fm.date instanceof Date ? d.fm.date.toISOString().slice(0, 10) : String(d.fm.date ?? '');
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fail(d.file, '"date" is required for an article (YYYY-MM-DD)');
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : fail(d.file, '"date" must be YYYY-MM-DD');
 };
 const articles = writing.filter((d) => !d.fm.url).sort((a, b) => isoDate(b).localeCompare(isoDate(a)));
 const external = writing.filter((d) => d.fm.url).sort((a, b) => order(a) - order(b));
@@ -135,13 +137,13 @@ for (const d of articles) {
   if (!/^[a-z0-9-]+$/.test(d.id)) fail(d.file, 'the file name becomes the address: use a-z, 0-9 and dashes');
   const path = `/writing/${d.id}/`;
   const lang = typeof d.fm.lang === 'string' ? d.fm.lang : 'en';
-  const date = new Date(isoDate(d)).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeZone: 'UTC' });
+  const date = isoDate(d) && new Date(isoDate(d)).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeZone: 'UTC' });
   await Bun.write(join(dist, path, 'index.html'), page({
     title: `${str(d, 'title')} – ${name}`, description: str(d, 'summary'), path, lang,
     body: `<main class="wrap article">
 <p><a href="/">${esc(name)}</a></p>
 <h1>${esc(str(d, 'title'))}</h1>
-<p><time datetime="${isoDate(d)}">${date}</time></p>
+${date ? `<p><time datetime="${isoDate(d)}">${date}</time></p>` : ''}
 ${marked.parse(d.body, { async: false })}</main>`,
   }));
   paths.push(path);
@@ -154,7 +156,7 @@ const made: Row[] = [...projects].sort((a, b) => order(a) - order(b))
 const wrote: Row[] = [
   ...articles.map((d) => {
     const y = Number(isoDate(d).slice(0, 4));
-    return { name: link(d, `/writing/${d.id}/`), what: inline(str(d, 'summary')), from: y, to: y };
+    return { name: link(d, `/writing/${d.id}/`), what: inline(str(d, 'summary')), ...(y ? { from: y, to: y } : {}) };
   }),
   ...external.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) })),
 ];

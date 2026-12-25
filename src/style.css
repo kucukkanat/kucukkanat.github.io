@@ -76,6 +76,8 @@ footer p{margin:20px 0 0;max-width:32em}
 .article ul{list-style:disc}
 .article img{max-width:100%;height:auto}
 .article pre{overflow-x:auto;padding:20px;background:var(--band);color:#fff;font-size:15px}
+.article code{font-size:.85em;overflow-wrap:anywhere}
+.article pre code{font-size:inherit;overflow-wrap:normal}
 .article blockquote{margin:24px 0;padding-left:24px;border-left:2px solid}
 .article table{display:block;overflow-x:auto;border-collapse:collapse}
 .article th,.article td{padding:8px 20px 8px 0;border-bottom:1px solid;text-align:left}
