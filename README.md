@@ -18,7 +18,7 @@ Everything you read on the site is in `content/`. You can edit it on github.com,
 | `work/*.md` | A row in “Where I worked” | `title`, `from`, `to` (leave out if current) | Your role |
 | `projects/*.md` | A row in “Things I made” | `title`, `url`, `year`, `order` | One-line description |
 | `writing/*.md` with a `url` | A link in “Things I wrote” | `title`, `url`, `year`, `order` | One-line description |
-| `writing/*.md` without a `url` | An article at `/writing/<file name>/` | `title`, `summary`, optional `date` and `lang` | The article |
+| `writing/*.md` without a `url` | An article at `/writing/<file name>/` | `title`, `summary`, optional `date` (a day or just a year) and `lang` | The article |
 
 - `hidden: true` keeps a file out of the site. Some projects are parked this way.
 - The year wheel uses `from`/`to`, `year` or an article’s `date`. Leave `year` out and the item only shows under All.

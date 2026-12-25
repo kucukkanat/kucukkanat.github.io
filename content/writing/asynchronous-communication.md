@@ -1,5 +1,6 @@
 ---
 title: Asynchronous communication
+date: 2019
 summary: Fewer meetings, and an organization that remembers
 ---
 Asynchronous communication is not an excuse to avoid meetings. It is a way to reduce meetings and interruptions, make decisions more democratic and form an organizational memory.
