@@ -42,6 +42,7 @@ const inline = (s: string) => marked.parseInline(s, { async: false }) as string;
 
 // ---------- page shell ----------
 const css = await Bun.file(join(root, 'src/style.css')).text();
+const themeScript = await Bun.file(join(root, 'src/theme.js')).text();
 const ruleScript = await Bun.file(join(root, 'src/rule.js')).text();
 
 const page = (o: { title: string; description: string; path: string; lang?: string; body: string }) => `<!doctype html>
@@ -59,9 +60,13 @@ const page = (o: { title: string; description: string; path: string; lang?: stri
 <link rel="preload" href="/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 ${css}</style>
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
+<div class="wrap theme"><button id="theme" type="button" hidden></button></div>
 ${o.body}
+<script>
+${themeScript}</script>
 </body>
 </html>
 `;

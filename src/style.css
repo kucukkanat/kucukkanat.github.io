@@ -3,23 +3,34 @@
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-:root{--hairline:#ff3b24;color-scheme:light}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff,#000);--ink:light-dark(#000,#ededed);
+  --band:light-dark(#000,#1f1f1f);--off:light-dark(#6e6e6e,#7a7a7a);
+  --focus:light-dark(#d9230f,#ff3b24);--hairline:#ff3b24;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:#000;font:19px/1.5 Barlow,"DIN Alternate",Arial,sans-serif}
-a{color:#000;text-decoration-thickness:1px;text-underline-offset:5px}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 Barlow,"DIN Alternate",Arial,sans-serif}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:5px}
 a:hover{text-decoration-thickness:3px}
-a:focus-visible{outline:3px solid #d9230f;outline-offset:4px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 h1,h2,h3,strong,th{font-weight:500}
 ul{list-style:none;margin:0;padding:0}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:24px}
 
+.theme{position:relative}
+.theme button{position:absolute;top:12px;right:12px;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px/1 Barlow,"DIN Alternate",Arial,sans-serif;cursor:pointer}
+@media(hover:hover){.theme button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}}
+
 header{padding-block:clamp(56px,9vw,112px) clamp(48px,7vw,88px)}
 h1{margin:0;font-size:clamp(40px,7vw,80px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
-header p{margin:24px 0 0;max-width:34em;font-size:clamp(20px,2.2vw,25px);line-height:1.4}
+header p{text-wrap:balance;margin:24px 0 0;max-width:34em;font-size:clamp(20px,2.2vw,25px);line-height:1.4}
 
 /* Slide rule */
-.band{background:#000;color:#fff}
+.band{background:var(--band);color:#fff}
 .rule{position:relative}
 .rule input{position:absolute;z-index:2;left:-8px;top:0;width:calc(100% + 16px);height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
 /* The thumb is 16px wide and the input overhangs by 8px, so each step lands exactly on its year. */
@@ -32,7 +43,7 @@ header p{margin:24px 0 0;max-width:34em;font-size:clamp(20px,2.2vw,25px);line-he
 .tick.half{height:18px}
 .tick.year{height:28px}
 .rule b{position:absolute;top:32px;width:26px;margin-left:-13px;text-align:center;font-size:16px;line-height:24px;font-weight:500}
-.span{position:absolute;height:7px;margin-left:-3px;background:#6e6e6e}
+.span{position:absolute;height:7px;margin-left:-3px;background:var(--off)}
 .span.on{background:#fff}
 
 /* Label column + rows */
@@ -63,7 +74,7 @@ footer p{margin:20px 0 0;max-width:32em}
 .article ul,.article ol{margin:1em auto 1em 0;padding-left:1.3em}
 .article ul{list-style:disc}
 .article img{max-width:100%;height:auto}
-.article pre{overflow-x:auto;padding:20px;background:#000;color:#fff;font-size:15px}
-.article blockquote{margin:24px 0;padding-left:24px;border-left:2px solid #000}
+.article pre{overflow-x:auto;padding:20px;background:var(--band);color:#fff;font-size:15px}
+.article blockquote{margin:24px 0;padding-left:24px;border-left:2px solid}
 .article table{display:block;overflow-x:auto;border-collapse:collapse}
-.article th,.article td{padding:8px 20px 8px 0;border-bottom:1px solid #000;text-align:left}
+.article th,.article td{padding:8px 20px 8px 0;border-bottom:1px solid;text-align:left}
