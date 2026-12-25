@@ -1,28 +1,3 @@
 node_modules/
 dist/
 .DS_Store
-*.blend1
-blender/out/tmp/
-public/plain/
-public/notes.json
-public/notes/
-public/writing/
-public/pagefind/
-public/sitemap.xml
-public/robots.txt
-public/CNAME
-art/portrait-source.*
-
-# raw lightmap bakes (25 MB each, rewritten by every `bun run blender`)
-blender/out/*.npy
-
-# python caches (whales/scripts)
-__pycache__/
-
-# Claude Code agent worktrees
-.claude/worktrees/
-blender/library/tex/
-blender/out/library/
-blender/out/chartroom/
-blender/library/__pycache__/
-blender/library/kit/__pycache__/
