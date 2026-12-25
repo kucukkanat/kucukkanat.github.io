@@ -15,6 +15,7 @@ Everything you read on the site is in `content/`. You can edit it on github.com,
 | Path | What it is | Frontmatter | Body |
 |---|---|---|---|
 | `home.md` | Name, intro, profile links, footer | `name`, `description`, `links`, `footer` | The intro |
+| `me.md` | The “Me” section the page opens on | `title` | The text |
 | `work/*.md` | A row in “Where I worked” | `title`, `from`, `to` (leave out if current) | Your role |
 | `projects/*.md` | A row in “Things I made” | `title`, `url`, `date` | One-line description |
 | `privacy.md` | The privacy page | `title`, `description` | The text |

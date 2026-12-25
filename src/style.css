@@ -37,7 +37,7 @@ header p{margin:0;max-width:30em;padding-top:3px;font-size:21px;line-height:1.4;
 .filter{position:sticky;top:0;z-index:2;background:var(--bg)}
 .kinds,.search{position:relative;display:flex;align-items:center;justify-content:center;max-width:600px;height:48px;margin:0 auto}
 .kinds button,#reset button,#close{border:0;background:none;color:inherit;font:inherit;font-weight:500;text-underline-offset:6px;cursor:pointer}
-.kinds button{height:48px;padding:0 16px}
+.kinds button{height:48px;padding:0 10px}
 .kinds #find{position:absolute;right:12px;width:44px;padding:11px}
 #find svg{display:block}
 .search{padding:0 24px;gap:16px}
@@ -48,7 +48,7 @@ header p{margin:0;max-width:30em;padding-top:3px;font-size:21px;line-height:1.4;
 #close{height:44px;padding:0}
 .hit{display:block;color:var(--dim)}
 .hit mark{background:none;color:var(--ink);font-weight:500}
-@media(max-width:350px){.kinds button{padding:0 9px}.kinds #find{right:2px}}
+@media(max-width:350px){.kinds button{padding:0 6px}.kinds #find{right:0}}
 .kinds.picked [data-pick]{color:var(--dim)}
 .kinds button[aria-pressed=true]{color:inherit;text-decoration:underline 3px var(--focus)}
 .band{background:var(--band);color:#fff}
@@ -74,6 +74,10 @@ header p{margin:0;max-width:30em;padding-top:3px;font-size:21px;line-height:1.4;
 .cols li>:first-child a{display:inline-block;padding:8px 0;margin:-8px 0}
 
 main{padding-top:32px;display:flex;flex-direction:column;gap:56px}
+/* The page opens on Me; the script shows the lists. */
+.js #lists:not(.ready)>section:not(.about){display:none}
+.about p{margin:0 0 1em;max-width:34em;text-wrap:pretty}
+.about p:last-child{margin:0}
 #empty{margin:0}
 #reset button{min-height:44px;padding:0;text-decoration:underline 1px}
 footer{padding-block:72px 64px}

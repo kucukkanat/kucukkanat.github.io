@@ -9,7 +9,7 @@
   const STEP = (17 * Math.PI) / 180;
   const REACH = 1.45 / STEP;
   const RIDGES = 5;
-  let pos = 0, index = 0, kind = null, frame = 0, drag = null;
+  let pos = 0, index = 0, kind = 'Me', frame = 0, drag = null;
   let words = [], bodies = {}, loading = null;
 
   const wrap = (n) => ((n % COUNT) + COUNT) % COUNT;
@@ -76,19 +76,23 @@
         item.hidden = !found;
         if (found) { shown++; excerpt(row); }
       }
-      section.hidden = shown === 0 || (kind !== null && section.dataset.kind !== kind);
+      section.hidden = section.dataset.kind === 'Me' ? kind !== 'Me' : shown === 0 || (kind !== null && section.dataset.kind !== kind);
       if (!section.hidden) total += shown;
     }
     const nothing = { Work: 'No jobs in', Write: 'No writing from', Build: 'Nothing built in' }[kind] ?? 'Nothing from';
-    el('empty').hidden = total > 0;
+    el('empty').hidden = total > 0 || kind === 'Me';
     el('empty').textContent = words.length ? `Nothing found for “${el('q').value.trim()}”${year === null ? '' : ` in ${year}`}.` : `${nothing} ${year}.`;
     el('reset').hidden = year === null && kind === null && words.length === 0;
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.pick === kind));
-    buttons[0].parentElement.classList.toggle('picked', kind !== null);
+    buttons[0].parentElement.classList.toggle('picked', kind !== null && kind !== 'Me');
     input.value = index;
     input.setAttribute('aria-valuetext', year === null ? 'All years' : String(year));
+    lists.classList.add('ready');
     if (!changed) return;
-    el('status').textContent = total === 1 ? '1 result' : `${total} results`;
+    // The address remembers the view, so Back returns to it and it can be shared: #write, #work-2018, #all.
+    const view = kind === 'Me' ? '' : `#${(kind ?? 'all').toLowerCase()}${year === null ? '' : `-${year}`}`;
+    if (view !== location.hash) history.replaceState(null, '', view || location.pathname);
+    el('status').textContent = kind === 'Me' ? 'About me' : total === 1 ? '1 result' : `${total} results`;
     // Halfway down a long list, bring the start of the new results into view.
     const top = lists.offsetTop - filter.offsetHeight;
     if (scrollY > top) scrollTo(0, top);
@@ -100,6 +104,8 @@
     const land = () => {
       const changed = wrap(target) !== index;
       pos = index = wrap(target);
+      // Me has no years, so turning the wheel moves on to the lists.
+      if (index !== 0 && kind === 'Me') kind = null;
       draw();
       if (changed) { apply(true); track('filter_year', { filter: String(yearAt(index) ?? 'All') }); }
     };
@@ -157,6 +163,7 @@
     kind = kind === button.dataset.pick ? null : button.dataset.pick;
     track('filter_type', { filter: kind ?? 'All' });
     apply(true);
+    if (kind === 'Me' && index !== 0) spinTo(nearest(0));
   });
   const search = el('search'), query = el('q'), types = buttons[0].parentElement;
   const load = () => loading ??= fetch('/search.json').then((r) => r.json()).then((found) => {
@@ -196,6 +203,14 @@
     buttons[0].focus({ preventScroll: true });
   });
 
-  draw();
-  apply(false);
+  const openView = () => {
+    const [, name, year] = /^#(all|work|write|build)(?:-(\d{4}))?$/.exec(location.hash) ?? [];
+    kind = name ? buttons.map((b) => b.dataset.pick).find((k) => k.toLowerCase() === name) ?? null : 'Me';
+    const stop = year ? NOW + 1 - Number(year) : 0;
+    pos = index = stop > 0 && stop < COUNT ? stop : 0;
+    draw();
+    apply(false);
+  };
+  addEventListener('hashchange', openView);
+  openView();
 }

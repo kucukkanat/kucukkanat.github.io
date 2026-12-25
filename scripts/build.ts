@@ -77,7 +77,7 @@ const page = (o: { title: string; description: string; path: string; image?: str
 <link rel="preload" href="/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 ${css}</style>${o.data ? `\n${ld(o.data)}` : ''}
-<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <div class="wrap theme"><button id="theme" type="button" hidden></button></div>
@@ -91,7 +91,7 @@ ${themeScript}</script>
 </html>
 `;
 
-type Kind = 'Work' | 'Write' | 'Build';
+type Kind = 'Me' | 'Work' | 'Write' | 'Build';
 interface Row { name: string; what: string; from?: number; to?: number; id?: string }
 
 /** The filter reads data-from and data-to. No data-to means "still going"; neither means "only under All". */
@@ -119,7 +119,7 @@ const inYear = (d: Doc) => {
 // The wheel's years and marks are drawn by src/filter.js.
 const filter = (first: number) => `<div class="filter" id="filter" data-first="${first}">
 <div class="kinds" role="group" aria-label="Filter by type">
-${(['Work', 'Write', 'Build'] satisfies Kind[]).map((k) => `<button type="button" data-pick="${k}" aria-pressed="false">${k}</button>`).join('<span aria-hidden="true">•</span>')}
+${(['Me', 'Work', 'Write', 'Build'] satisfies Kind[]).map((k) => `<button type="button" data-pick="${k}" aria-pressed="${k === 'Me'}">${k}</button>`).join('<span aria-hidden="true">•</span>')}
 <button type="button" id="find" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM15.7 15.7 21 21" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 </div>
 <form class="search" id="search" role="search" hidden>
@@ -221,6 +221,7 @@ const privacy = await read('privacy.md');
 await simple('/privacy/', str(privacy, 'title'), str(privacy, 'description'),
   `${marked.parse(privacy.body, { async: false })}<p><button type="button" id="ask-again">Change my choice</button></p>`);
 
+const me = await read('me.md');
 const jobs = work.map(job).sort((a, b) => (b.to ?? 9999) - (a.to ?? 9999) || b.from - a.from);
 const made: Row[] = projects.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }));
 const wrote: Row[] = writing.map((d) => d.fm.url
@@ -248,6 +249,10 @@ await Bun.write(join(dist, 'index.html'), page({
 </header>
 ${filter(first)}
 <main class="wrap" id="lists">
+<section class="cols about" data-kind="Me">
+<h2>${esc(str(me, 'title'))}</h2>
+<div>${marked.parse(me.body, { async: false })}</div>
+</section>
 ${list('Work', 'Where I worked', jobs)}
 ${list('Build', 'Things I made', made)}
 ${list('Write', '<a href="/writing/">Things I wrote</a>', wrote)}
