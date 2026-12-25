@@ -6,8 +6,8 @@
   const current = () => root.dataset.theme ?? (device.matches ? 'dark' : 'light');
   const label = () => {
     const other = current() === 'dark' ? 'light' : 'dark';
-    button.textContent = other === 'dark' ? 'Dark' : 'Light';
-    button.setAttribute('aria-label', `${button.textContent} mode`);
+    button.title = other === 'dark' ? 'Dark mode' : 'Light mode';
+    button.setAttribute('aria-label', button.title);
   };
   button.addEventListener('click', () => {
     const next = current() === 'dark' ? 'light' : 'dark';

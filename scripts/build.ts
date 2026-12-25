@@ -55,6 +55,7 @@ const themeScript = await Bun.file(join(root, 'src/theme.js')).text();
 const analytics = (await Bun.file(join(root, 'src/analytics.js')).text()).replace('GA_ID', GA);
 const filterScript = await Bun.file(join(root, 'src/filter.js')).text();
 
+const themeButton = '<button type="button" id="theme" class="icon" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>';
 const page = (o: { title: string; description: string; path: string; image?: string; type?: string; lang?: string; data?: unknown; body: string }) => `<!doctype html>
 <html lang="${o.lang ?? 'en'}">
 <head>
@@ -80,8 +81,7 @@ ${css}</style>${o.data ? `\n${ld(o.data)}` : ''}
 <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
-<div class="wrap theme"><button id="theme" type="button" hidden></button></div>
-${o.body}
+${o.path === '/' ? '' : `<div class="wrap theme">${themeButton}</div>\n`}${o.body}
 <div class="ask" id="ask" role="region" aria-label="Analytics" hidden><p>May I count your visit with Google Analytics? It sets cookies. <a href="/privacy/">Details</a></p><div><button type="button" data-answer="yes">Yes</button><button type="button" data-answer="no">No</button></div></div>
 <script>
 ${analytics}</script>
@@ -119,8 +119,9 @@ const inYear = (d: Doc) => {
 // The wheel's years and marks are drawn by src/filter.js.
 const filter = (first: number) => `<div class="filter" id="filter" data-first="${first}">
 <div class="kinds" role="group" aria-label="Filter by type">
+${themeButton}
 ${(['Me', 'Work', 'Write', 'Build'] satisfies Kind[]).map((k) => `<button type="button" data-pick="${k}" aria-pressed="${k === 'Me'}">${k}</button>`).join('<span aria-hidden="true">•</span>')}
-<button type="button" id="find" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM15.7 15.7 21 21" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<button type="button" id="find" class="icon" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM15.7 15.7 21 21" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 </div>
 <form class="search" id="search" role="search" hidden>
 <input type="search" id="q" aria-label="Search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
@@ -165,7 +166,7 @@ const updated = (d: Doc) => d.fm.updated instanceof Date ? d.fm.updated.toISOStr
 const address = (d: Doc) => d.fm.url ? str(d, 'url') : `/writing/${d.id}/`;
 const about = (d: Doc) => d.fm.url ? d.body : str(d, 'summary');
 mkdirSync(join(dist, 'og'), { recursive: true });
-await Bun.write(join(dist, 'og/home.png'), await card(name, home.body, ''));
+await Bun.write(join(dist, 'og/home.png'), await card(name, str(home, 'description'), ''));
 
 /** The articles named in `related`, or the two newest others. */
 const relatedTo = (d: Doc): Doc[] => Array.isArray(d.fm.related)
@@ -221,7 +222,6 @@ const privacy = await read('privacy.md');
 await simple('/privacy/', str(privacy, 'title'), str(privacy, 'description'),
   `${marked.parse(privacy.body, { async: false })}<p><button type="button" id="ask-again">Change my choice</button></p>`);
 
-const me = await read('me.md');
 const jobs = work.map(job).sort((a, b) => (b.to ?? 9999) - (a.to ?? 9999) || b.from - a.from);
 const made: Row[] = projects.map((d) => ({ name: link(d, str(d, 'url')), what: inline(d.body), ...inYear(d) }));
 const wrote: Row[] = writing.map((d) => d.fm.url
@@ -243,15 +243,11 @@ await Bun.write(join(dist, 'index.html'), page({
     { '@type': 'WebSite', '@id': `${SITE}/#site`, url: `${SITE}/`, name, alternateName: 'kucukkanat', publisher: { '@id': `${SITE}/#me` } },
     { '@type': 'ProfilePage', url: `${SITE}/`, mainEntity: person },
   ] },
-  body: `<header class="wrap cols">
-<h1>${esc(name)}</h1>
-<div>${marked.parse(home.body, { async: false })}</div>
-</header>
-${filter(first)}
+  body: `${filter(first)}
 <main class="wrap" id="lists">
 <section class="cols about" data-kind="Me">
-<h2>${esc(str(me, 'title'))}</h2>
-<div>${marked.parse(me.body, { async: false })}</div>
+<h1>${esc(name)}</h1>
+<div>${marked.parse(home.body, { async: false })}</div>
 </section>
 ${list('Work', 'Where I worked', jobs)}
 ${list('Build', 'Things I made', made)}

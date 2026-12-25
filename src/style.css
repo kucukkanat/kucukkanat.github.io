@@ -22,24 +22,20 @@ h1,h2,h3,strong,th{font-weight:500}
 ul{list-style:none;margin:0;padding:0}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:24px}
 
-.theme{position:relative}
-.theme button{position:absolute;top:12px;right:12px;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px/1 Barlow,"DIN Alternate",Arial,sans-serif;cursor:pointer}
-@media(hover:hover){.theme button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}}
-
-header{padding-block:24px 12px}
-header.cols{gap:8px 32px;padding-right:80px}
 h1{flex:1 1 200px;margin:0;font-size:32px;line-height:1.1;letter-spacing:-.015em}
-header.cols>div{flex-basis:360px}
 .when{white-space:nowrap}
-header p{margin:0;max-width:30em;padding-top:3px;font-size:21px;line-height:1.4;text-wrap:balance}
+.icon{width:44px;height:44px;padding:11px;border:0;background:none;color:inherit;cursor:pointer}
+.icon svg{display:block}
+.theme{position:relative}
+.theme .icon{position:absolute;top:4px;right:13px}
 
 /* Filter: a type row and a year wheel seen edge-on */
 .filter{position:sticky;top:0;z-index:2;background:var(--bg)}
 .kinds,.search{position:relative;display:flex;align-items:center;justify-content:center;max-width:600px;height:48px;margin:0 auto}
 .kinds button,#reset button,#close{border:0;background:none;color:inherit;font:inherit;font-weight:500;text-underline-offset:6px;cursor:pointer}
 .kinds button{height:48px;padding:0 10px}
-.kinds #find{position:absolute;right:12px;width:44px;padding:11px}
-#find svg{display:block}
+.kinds .icon{position:absolute;right:12px;height:44px;padding:11px}
+.kinds #theme{right:auto;left:12px}
 .search{padding:0 24px;gap:16px}
 .search input{flex:1;min-width:0;height:44px;padding:0;border:0;border-radius:0;outline:0;background:none;color:inherit;font:inherit;-webkit-appearance:none;appearance:none}
 .search input::placeholder{color:var(--dim);opacity:1}
@@ -48,7 +44,7 @@ header p{margin:0;max-width:30em;padding-top:3px;font-size:21px;line-height:1.4;
 #close{height:44px;padding:0}
 .hit{display:block;color:var(--dim)}
 .hit mark{background:none;color:var(--ink);font-weight:500}
-@media(max-width:350px){.kinds button{padding:0 6px}.kinds #find{right:0}}
+@media(max-width:350px){.kinds button{padding:0 6px}.kinds #find{right:0}.kinds #theme{left:0}}
 .kinds.picked [data-pick]{color:var(--dim)}
 .kinds button[aria-pressed=true]{color:inherit;text-decoration:underline 3px var(--focus)}
 .band{background:var(--band);color:#fff}
@@ -78,6 +74,7 @@ main{padding-top:32px;display:flex;flex-direction:column;gap:56px}
 .js #lists:not(.ready)>section:not(.about){display:none}
 .about p{margin:0 0 1em;max-width:34em;text-wrap:pretty}
 .about p:last-child{margin:0}
+.about p:first-child{padding-top:2px;text-wrap:balance;font-size:23px;line-height:1.35}
 #empty{margin:0}
 #reset button{min-height:44px;padding:0;text-decoration:underline 1px}
 footer{padding-block:72px 64px}
