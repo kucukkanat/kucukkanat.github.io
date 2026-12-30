@@ -5,7 +5,7 @@ summary: Four screens in one phone, a strip under the clock and a height iOS get
 description: "How to make a web app or PWA fit the iPhone Duo: real viewport sizes, the 84 px strip under the clock, the missing 82 px of height, and CSS you can copy."
 related: [fast-is-not-enough, node-modules-in-the-browser]
 ---
-WebKit says your website [already works on the iPhone Duo](https://webkit.org/blog/18486/webkit-features-for-safari-27-1/), and it is right. Nothing breaks. But “works” and “feels made for it” are not the same thing, so I gave a web app of mine a layout for each way to hold the phone.
+WebKit says your website [already works on the iPhone Duo](https://webkit.org/blog/18486/webkit-features-for-safari-27-1/), and it is right. Nothing breaks. But “works” and “feels made for it” are not the same thing, so I gave [Anywhence Social](https://social.anywhence.com), a web app I make, a layout for each way to hold the phone.
 
 Most of the work was not the layout. It was finding out what the phone really tells a web app once it is on the Home Screen. This is what I learned, as of iOS 27.
 
@@ -35,7 +35,7 @@ Safari 27.1 has the Device Posture and Viewport Segments APIs, but both sit behi
 }
 ```
 
-Many tablets match these too. I put the whole thing behind an “experimental” switch in the settings, so nobody else’s layout changes.
+Many tablets match these too. In Anywhence Social the whole thing is behind a switch, under Settings, Theme, Experimental, so nobody else’s layout changes.
 
 You can already prepare for the day the flags go away. Browsers skip what they do not know:
 
