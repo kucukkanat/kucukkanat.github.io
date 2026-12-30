@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Barlow, 'DIN Alternate', Arial, sans-serif" font-size="20" font-weight="500">
+  <rect width="1120" height="560" fill="#fff"/>
+  <g transform="translate(50 60)">
+    <rect width="277" height="403" rx="26" fill="#fff" stroke="#000" stroke-width="3"/>
+    <path d="M227 1.500h24a24.500 24.500 0 0 1 24.500 24.500v351a24.500 24.500 0 0 1-24.500 24.500h-24z" fill="#ededed"/>
+    <path d="M227 0v403" stroke="#000" stroke-width="2"/>
+    <path d="M24 60h178M24 84h130M24 140h178M24 164h150M24 220h178M24 244h96M24 300h178M24 324h140" stroke="#bbb" stroke-width="8" stroke-linecap="round"/>
+    <path d="M248.500 92v287" stroke="#ff3b24" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="248.500" y="62" text-anchor="middle" font-size="16">9:41</text>
+    <circle cx="248.500" cy="78" r="8" fill="none" stroke="#000" stroke-width="3"/>
+    <g><circle cx="248.500" cy="118" r="12"/><circle cx="248.500" cy="158" r="7"/><circle cx="248.500" cy="194" r="7"/><circle cx="248.500" cy="230" r="7"/><circle cx="248.500" cy="266" r="7"/></g>
+    <text x="0" y="440">Closed, 466 × 678</text>
+  </g>
+  <g transform="translate(490 60)">
+    <rect width="566" height="398" rx="26" fill="#fff" stroke="#000" stroke-width="3"/>
+    <path d="M516 1.500h24a24.500 24.500 0 0 1 24.500 24.500v346a24.500 24.500 0 0 1-24.500 24.500h-24z" fill="#ededed"/>
+    <path d="M516 0v398" stroke="#000" stroke-width="2"/>
+    <path d="M283 2v394" stroke="#000" stroke-width="2" stroke-dasharray="3 7"/>
+    <path d="M24 50h230M24 74h160M24 130h230M24 154h190M24 210h230M24 234h120M24 290h230M24 314h170" stroke="#bbb" stroke-width="8" stroke-linecap="round"/>
+    <path d="M308 56h182M308 84h182M308 112h110M308 300h182M308 328h140" stroke="#bbb" stroke-width="8" stroke-linecap="round"/>
+    <rect x="304" y="144" width="190" height="124" fill="#ddd"/>
+    <path d="M537.500 62v312" stroke="#ff3b24" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="537.500" y="38" text-anchor="middle" font-size="16">9:41</text>
+    <circle cx="537.500" cy="50" r="7" fill="none" stroke="#000" stroke-width="3"/>
+    <g><circle cx="537.500" cy="88" r="12"/><circle cx="537.500" cy="126" r="7"/><circle cx="537.500" cy="162" r="7"/><circle cx="537.500" cy="198" r="7"/><circle cx="537.500" cy="234" r="7"/></g>
+    <text x="0" y="435">Open sideways, 951 × 669</text>
+    <path d="M516 -14h50M516 -20v12M566 -20v12" stroke="#000" stroke-width="2"/>
+    <text x="541" y="-26" text-anchor="middle">84</text>
+    <path d="M537.500 412h28.500M537.500 406v12M566 406v12" stroke="#ff3b24" stroke-width="2"/>
+    <text x="552" y="438" text-anchor="middle" fill="#d9230f">48</text>
+  </g>
+</svg>
